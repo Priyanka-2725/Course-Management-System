@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="courseApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online Course Management System</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="js/app.js"></script>
+  </head>
+  <body ng-controller="CourseController as vm">
+    <header class="hero">
+      <div class="hero__content">
+        <p class="eyebrow">Online Course Management System</p>
+        <h1>Manage courses, enroll learners, and monitor progress in one workspace.</h1>
+        <p class="hero__copy">
+          AngularJS handles the client-side experience, Express serves the APIs, MongoDB stores the data,
+          and GraphQL exposes a flexible query layer for dashboards and integrations.
+        </p>
+      </div>
+      <div class="hero__stats">
+        <div class="stat-card">
+          <span>Total Courses</span>
+          <strong>{{ vm.overview.totalCourses || 0 }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Enrollments</span>
+          <strong>{{ vm.overview.totalEnrollments || 0 }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Active Learners</span>
+          <strong>{{ vm.overview.activeLearners || 0 }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Completions</span>
+          <strong>{{ vm.overview.completedEnrollments || 0 }}</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Create Course</h2>
+          <p>Add a new course with lesson and tag metadata.</p>
+        </div>
+        <form name="courseForm" novalidate ng-submit="vm.createCourse(courseForm)">
+          <div class="form-grid">
+            <label>
+              <span>Course Title</span>
+              <input type="text" name="title" ng-model="vm.course.title" required minlength="4" />
+              <small ng-show="courseForm.title.$touched && courseForm.title.$invalid">Title must be at least 4 characters.</small>
+            </label>
+            <label>
+              <span>Category</span>
+              <input type="text" name="category" ng-model="vm.course.category" required />
+              <small ng-show="courseForm.category.$touched && courseForm.category.$invalid">Category is required.</small>
+            </label>
+            <label>
+              <span>Instructor</span>
+              <input type="text" name="instructor" ng-model="vm.course.instructor" required />
+              <small ng-show="courseForm.instructor.$touched && courseForm.instructor.$invalid">Instructor is required.</small>
+            </label>
+            <label>
+              <span>Duration (weeks)</span>
+              <input type="number" name="durationWeeks" ng-model="vm.course.durationWeeks" min="1" required />
+              <small ng-show="courseForm.durationWeeks.$touched && courseForm.durationWeeks.$invalid">Enter a duration of at least 1 week.</small>
+            </label>
+            <label>
+              <span>Level</span>
+              <select name="level" ng-model="vm.course.level" required>
+                <option value="">Select level</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+              <small ng-show="courseForm.level.$touched && courseForm.level.$invalid">Level is required.</small>
+            </label>
+            <label class="full-width">
+              <span>Description</span>
+              <textarea name="description" ng-model="vm.course.description" rows="4" required minlength="15"></textarea>
+              <small ng-show="courseForm.description.$touched && courseForm.description.$invalid">Description must be at least 15 characters.</small>
+            </label>
+            <label class="full-width">
+              <span>Tags</span>
+              <input type="text" ng-model="vm.course.tagsInput" placeholder="AngularJS, Express, MongoDB" />
+            </label>
+            <label class="full-width">
+              <span>Lesson Titles</span>
+              <textarea ng-model="vm.course.lessonsInput" rows="3" placeholder="One lesson per line"></textarea>
+            </label>
+          </div>
+          <button type="submit" ng-disabled="courseForm.$invalid || vm.loading.course">Create Course</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Enroll Learner</h2>
+          <p>Capture a learner and assign them to a course.</p>
+        </div>
+        <form name="enrollmentForm" novalidate ng-submit="vm.createEnrollment(enrollmentForm)">
+          <div class="form-grid">
+            <label>
+              <span>Student Name</span>
+              <input type="text" name="studentName" ng-model="vm.enrollment.studentName" required minlength="3" />
+              <small ng-show="enrollmentForm.studentName.$touched && enrollmentForm.studentName.$invalid">Student name must be at least 3 characters.</small>
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" name="email" ng-model="vm.enrollment.email" required />
+              <small ng-show="enrollmentForm.email.$touched && enrollmentForm.email.$invalid">Enter a valid email address.</small>
+            </label>
+            <label class="full-width">
+              <span>Course</span>
+              <select name="courseId" ng-model="vm.enrollment.courseId" required>
+                <option value="">Select a course</option>
+                <option ng-repeat="course in vm.courses track by course._id" value="{{ course._id }}">
+                  {{ course.title }} - {{ course.instructor }}
+                </option>
+              </select>
+              <small ng-show="enrollmentForm.courseId.$touched && enrollmentForm.courseId.$invalid">Choose a course.</small>
+            </label>
+          </div>
+          <button type="submit" ng-disabled="enrollmentForm.$invalid || vm.loading.enrollment">Enroll Learner</button>
+        </form>
+      </section>
+
+      <section class="panel panel--wide">
+        <div class="panel__header">
+          <h2>Course Catalog</h2>
+          <p>Browse the available courses managed by the REST API.</p>
+        </div>
+        <div class="card-grid">
+          <article class="course-card" ng-repeat="course in vm.courses track by course._id">
+            <div class="course-card__top">
+              <span class="pill">{{ course.level }}</span>
+              <span class="pill pill--light">{{ course.category }}</span>
+            </div>
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.description }}</p>
+            <div class="meta">
+              <span>{{ course.instructor }}</span>
+              <span>{{ course.durationWeeks }} weeks</span>
+            </div>
+            <div class="tag-list">
+              <span ng-repeat="tag in course.tags track by $index">{{ tag }}</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel panel--wide">
+        <div class="panel__header">
+          <h2>Enrollment Progress</h2>
+          <p>Update learner completion and status with validated progress controls.</p>
+        </div>
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Learner</th>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Completed Lessons</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="item in vm.enrollments track by item._id">
+                <td>{{ item.studentName }}<br /><small>{{ item.email }}</small></td>
+                <td>{{ item.course.title }}</td>
+                <td><span class="pill">{{ item.status }}</span></td>
+                <td>
+                  <input type="number" min="0" max="100" ng-model="item.progressDraft" />
+                </td>
+                <td>
+                  <input type="number" min="0" ng-model="item.completedLessonsDraft" />
+                </td>
+                <td>
+                  <button type="button" ng-click="vm.updateProgress(item)">Save</button>
+                </td>
+              </tr>
+              <tr ng-if="!vm.enrollments.length">
+                <td colspan="6">No enrollments yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel panel--wide">
+        <div class="panel__header">
+          <h2>GraphQL Snapshot</h2>
+          <p>This dashboard section is powered by a GraphQL overview query.</p>
+        </div>
+        <pre class="graphql-box">{{ vm.graphqlPreview | json }}</pre>
+      </section>
+    </main>
+
+    <div class="toast" ng-class="{ 'toast--visible': vm.message.text, 'toast--error': vm.message.type === 'error' }">
+      {{ vm.message.text }}
+    </div>
+  </body>
+</html>

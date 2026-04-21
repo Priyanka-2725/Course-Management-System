@@ -1,0 +1,283 @@
+:root {
+  --bg: #f4efe6;
+  --surface: rgba(255, 252, 247, 0.86);
+  --surface-strong: #fffaf2;
+  --ink: #1d1a16;
+  --muted: #665f56;
+  --accent: #0f766e;
+  --accent-soft: #d8f3ef;
+  --border: rgba(29, 26, 22, 0.08);
+  --shadow: 0 18px 48px rgba(61, 44, 23, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 30%),
+    radial-gradient(circle at top right, rgba(202, 138, 4, 0.16), transparent 24%),
+    linear-gradient(180deg, #f8f4ec 0%, #efe6d9 100%);
+  min-height: 100vh;
+}
+
+.hero {
+  padding: 48px 24px 24px;
+}
+
+.hero__content {
+  max-width: 760px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  font-size: 0.75rem;
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  line-height: 0.95;
+}
+
+.hero__copy {
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.hero__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.stat-card,
+.panel {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.stat-card {
+  padding: 20px;
+}
+
+.stat-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stat-card strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 2rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 0 24px 40px;
+}
+
+.panel {
+  padding: 24px;
+}
+
+.panel--wide {
+  grid-column: 1 / -1;
+}
+
+.panel__header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.panel__header p {
+  margin: 8px 0 20px;
+  color: var(--muted);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+label span {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+input,
+textarea,
+select,
+button {
+  width: 100%;
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  border: 1px solid rgba(29, 26, 22, 0.16);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  padding: 12px 14px;
+}
+
+small {
+  display: block;
+  margin-top: 8px;
+  color: #b42318;
+}
+
+button {
+  margin-top: 18px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: white;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.course-card {
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 250, 242, 0.95);
+  border: 1px solid var(--border);
+}
+
+.course-card__top,
+.meta,
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.course-card h3 {
+  margin: 14px 0 8px;
+}
+
+.course-card p,
+.meta {
+  color: var(--muted);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #d7f5f0;
+  color: #064e46;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.pill--light {
+  background: #f7ead1;
+  color: #8a4b08;
+}
+
+.tag-list span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #efe8dc;
+  font-size: 0.8rem;
+}
+
+.table-shell {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.graphql-box {
+  margin: 0;
+  padding: 18px;
+  border-radius: 16px;
+  background: #1f2937;
+  color: #d1fae5;
+  overflow: auto;
+}
+
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  min-width: 240px;
+  max-width: 320px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #0f766e;
+  color: white;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast--error {
+  background: #b42318;
+}
+
+@media (max-width: 900px) {
+  .layout,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
